@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Patient {
+  id              String         @id @default(uuid())
+  medicalRecordNo String         @unique
+  fullName        String
+  insuranceType   String         @default("UMUM")
+  visits          PatientVisit[]
+}
+
+model PatientVisit {
+  id             String              @id @default(uuid())
+  patientId      String
+  patient        Patient             @relation(fields: [patientId], references: [id])
+  polyclinicName String
+  status         String              @default("OPEN")
+  visitedAt      DateTime            @default(now())
+  bills          PatientBill[]
+  adjustments    BillingAdjustment[]
+  journals       JournalEntry[]
+  prescriptions  Prescription[]
+}
+
+model Prescription {
+  id        String       @id @default(uuid())
+  visitId   String
+  visit     PatientVisit @relation(fields: [visitId], references: [id])
+  items     String
+  totalCost Int
+  createdAt DateTime     @default(now())
+}
+
+model PatientBill {
+  id          String              @id @default(uuid())
+  visitId     String
+  visit       PatientVisit        @relation(fields: [visitId], references: [id])
+  version     Int                 @default(1)
+  status      String              @default("APPROVED")
+  totalAmount Int
+  notes       String?
+  createdAt   DateTime            @default(now())
+  payments    PaymentAllocation[]
+}
+
+model PaymentAllocation {
+  id            String      @id @default(uuid())
+  billId        String
+  bill          PatientBill @relation(fields: [billId], references: [id])
+  requestId     String      @unique
+  amount        Int
+  paymentMethod String      @default("TUNAI")
+  paidAt        DateTime    @default(now())
+}
+
+model BillingAdjustment {
+  id        String       @id @default(uuid())
+  visitId   String
+  visit     PatientVisit @relation(fields: [visitId], references: [id])
+  type      String
+  direction String
+  amount    Int
+  reason    String
+  proofUrl  String?
+  status    String       @default("ACTIVE")
+  createdAt DateTime     @default(now())
+}
+
+model JournalEntry {
+  id          String       @id @default(uuid())
+  visitId     String
+  visit       PatientVisit @relation(fields: [visitId], references: [id])
+  description String
+  debit       Int          @default(0)
+  credit      Int          @default(0)
+  createdAt   DateTime     @default(now())
+}
+
+model FeatureToggle {
+  key     String  @id
+  name    String
+  enabled Boolean @default(true)
+}
+
+model IntegrationOutcome {
+  id            String   @id @default(uuid())
+  integrationId String
+  featureKey    String
+  policy        String
+  outcome       String
+  entityId      String
+  createdAt     DateTime @default(now())
+}
