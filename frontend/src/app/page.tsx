@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:3001/api/v1";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+;
 const VISIT_ID = "VIS-001";
 
 export default function CakraMedikaApp() {
