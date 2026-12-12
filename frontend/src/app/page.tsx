@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-const API_URL = "https://cakramedika-clinic-billing-production.up.railway.app";
+const API_URL = "https://cakramedika-clinic-billing-production.up.railway.app/api/v1";
 
 
 
