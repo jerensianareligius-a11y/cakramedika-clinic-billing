@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 const API_URL = "https://railway.app";
 
+
 const VISIT_ID = "VIS-001";
 
 export default function CakraMedikaApp() {
